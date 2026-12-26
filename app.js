@@ -17,6 +17,8 @@ const outfits = [
   {
     gender: 'f',
     isDress: true,
+    faceH: 42,
+    faceY: 16,
     top: 'assets/samples/sample_women_midi_dress.png',
     bottom: '',
     shoes: 'assets/samples/sample_women_heels.png',
@@ -61,6 +63,8 @@ const outfits = [
   },
   {
     gender: 'm',
+    faceH: 40,
+    faceY: 17,
     top: 'assets/samples/sample_white_shirt.png',
     bottom: 'assets/samples/sample_beige_chino.png',
     shoes: 'assets/samples/sample_white_sneaker.png',
@@ -105,6 +109,8 @@ const outfits = [
   },
   {
     gender: 'f',
+    faceH: 42,
+    faceY: 16,
     top: 'assets/samples/sample_women_blouse.png',
     bottom: 'assets/samples/sample_women_trousers.png',
     shoes: 'assets/samples/sample_women_heels.png',
@@ -149,6 +155,8 @@ const outfits = [
   },
   {
     gender: 'm',
+    faceH: 44,
+    faceY: 15,
     top: 'assets/samples/sample_navy_sweater.png',
     bottom: 'assets/samples/sample_blue_jeans.png',
     shoes: 'assets/samples/sample_black_boots.png',
@@ -193,6 +201,8 @@ const outfits = [
   },
   {
     gender: 'f',
+    faceH: 41,
+    faceY: 17,
     top: 'assets/samples/women_ivory_blouse.png',
     bottom: 'assets/samples/women_navy_skirt.png',
     shoes: 'assets/samples/sample_black_boots.png',
@@ -237,6 +247,8 @@ const outfits = [
   },
   {
     gender: 'm',
+    faceH: 43,
+    faceY: 15,
     top: 'assets/samples/sample_black_tshirt.png',
     bottom: 'assets/samples/sample_beige_chino.png',
     shoes: 'assets/samples/sample_white_sneaker.png',
@@ -281,6 +293,9 @@ const outfits = [
   },
   {
     gender: 'f',
+    faceH: 41,
+    faceY: 16,
+    bottomOffsetY: -8,
     top: 'assets/samples/women_sapphire_cardigan.png',
     bottom: 'assets/samples/sample_women_skirt.png',
     shoes: 'assets/samples/sample_black_boots.png',
@@ -325,6 +340,8 @@ const outfits = [
   },
   {
     gender: 'm',
+    faceH: 43,
+    faceY: 15,
     top: 'assets/samples/sample_black_tshirt.png',
     bottom: 'assets/samples/sample_blue_jeans.png',
     shoes: 'assets/samples/sample_black_boots.png',
@@ -1501,14 +1518,25 @@ function renderOutfit() {
       ? 'assets/samples/face_woman.png?v=4'
       : 'assets/samples/face_man.png?v=4';
 
-  // Tablet device
+  // Tablet device (per-outfit calibrated face size & collar offset)
+  const fh = tabletOutfit.faceH || 41;
+  const fy = tabletOutfit.faceY || 16;
+  const fw = Math.round(fh * 0.82);
+  const bOff = tabletOutfit.bottomOffsetY || 0;
+
   const tFace = document.getElementById('tabletFace');
-  if (tFace) tFace.src = faceSrc;
+  if (tFace) {
+    tFace.src = faceSrc;
+    tFace.style.top = `${fy}px`;
+    tFace.style.height = `${fh}px`;
+    tFace.style.width = `${fw}px`;
+  }
   const tTop = document.getElementById('imgTop');
   tTop.src = tabletOutfit.top;
   tTop.classList.toggle('is-dress', Boolean(tabletOutfit.isDress));
   const tBottom = document.getElementById('imgBottom');
   tBottom.classList.toggle('layer-hidden', Boolean(tabletOutfit.isDress));
+  tBottom.style.top = `${120 + bOff}px`;
   if (!tabletOutfit.isDress) tBottom.src = tabletOutfit.bottom;
   document.getElementById('imgShoes').src = tabletOutfit.shoes;
   document.getElementById('imgOuter').src = tabletOutfit.outer;
@@ -1544,14 +1572,21 @@ function renderOutfit() {
       .join('');
   }
 
-  // Phone device (synced same outfit & gender)
+  // Phone device (synced same outfit & gender, scaled 224/294 = 0.762)
+  const pScale = 224 / 294;
   const pFace = document.getElementById('phoneFace');
-  if (pFace) pFace.src = faceSrc;
+  if (pFace) {
+    pFace.src = faceSrc;
+    pFace.style.top = `${Math.round(fy * pScale)}px`;
+    pFace.style.height = `${Math.round(fh * pScale)}px`;
+    pFace.style.width = `${Math.round(fw * pScale)}px`;
+  }
   const pTop = document.getElementById('phoneTop');
   pTop.src = phoneOutfit.top;
   pTop.classList.toggle('is-dress', Boolean(phoneOutfit.isDress));
   const pBottom = document.getElementById('phoneBottom');
   pBottom.classList.toggle('layer-hidden', Boolean(phoneOutfit.isDress));
+  pBottom.style.top = `${Math.round((120 + bOff) * pScale)}px`;
   if (!phoneOutfit.isDress) pBottom.src = phoneOutfit.bottom;
   document.getElementById('phoneShoes').src = phoneOutfit.shoes;
   document.getElementById('phoneOuter').src = phoneOutfit.outer;
